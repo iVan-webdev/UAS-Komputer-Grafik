@@ -13,6 +13,7 @@ const unsigned int SCR_HEIGHT = 600;
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
+//Ivander Channathan 412025030
 // State kamera
 glm::vec3 cameraPos = glm::vec3(0.4f, 0.9f, 9.0f);
 glm::vec3 cameraFront = glm::vec3(0.0f, -0.104528f, -0.994522f);
