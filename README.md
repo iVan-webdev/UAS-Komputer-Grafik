@@ -1,5 +1,6 @@
 # UAS-Komputer-Grafik
 Menara Jam
+
 Anggota:
 1. 412025014 – RAFFAEL B. LOLAROH 
 Lighting & Animation Programmer (Bertanggung jawab atas Shader GLSL (Phong Lighting), perhitungan deltaTime, clamping, dan logika pergerakan otonom objek.)
