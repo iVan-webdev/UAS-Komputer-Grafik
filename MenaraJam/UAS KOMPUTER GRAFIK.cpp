@@ -253,7 +253,7 @@ const char *fragmentShaderSource = R"(
 
     void main()
     {
-        float ambientStrength = 0.1;
+        float ambientStrength = 0.1;                    
         vec3 ambient = ambientStrength * lightColor;
 
         vec3 norm = normalize(Normal);
@@ -339,6 +339,7 @@ void processInput(GLFWwindow *window) {
         }
     }
 
+    //Menggerakan Lampu
     float lightSpeed = static_cast<float>(4.0f * deltaTime);
 
     if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS) lightPos.x -= lightSpeed;
@@ -643,10 +644,12 @@ int main() {
         deltaTime = currFrame - lastFrame;
         lastFrame = currFrame;
 
-        if (deltaTime > 1.0f) deltaTime = 0.1f;
+        if (deltaTime > 0.1f) 
+        deltaTime = 0.1f;
 
         processInput(window);
 
+        //Perubahan sudut roda gigi
         gearAngle += gearSpeed * deltaTime;
         swingTimer += deltaTime;
 
@@ -675,22 +678,31 @@ int main() {
         // RAFFAEL B. LOLAROH - PHONG LIGHTING
         glUseProgram(objShaderProgram);
 
+        // Ketika Lampu benar benar dimatikan
         glUniform3f(glGetUniformLocation(objShaderProgram, "lightColor"),
-            lightOn ? 1.0f : 0.0f, lightOn ? 1.0f : 0.0f, lightOn ? 1.0f : 0.0f);
+            lightOn ? 1.0f : 0.0f, 
+            lightOn ? 1.0f : 0.0f, 
+            lightOn ? 1.0f : 0.0f);
 
         glUniform3f(glGetUniformLocation(objShaderProgram, "lightPos"),
-            lightPos.x, lightPos.y, lightPos.z);
+            lightPos.x, 
+            lightPos.y, 
+            lightPos.z);
 
         glUniform3f(glGetUniformLocation(objShaderProgram, "viewPos"),
-            cameraPos.x, cameraPos.y, cameraPos.z);
+            cameraPos.x, 
+            cameraPos.y, 
+            cameraPos.z);
 
         glUniform1i(glGetUniformLocation(objShaderProgram, "texture1"), 0);
 
         glUniformMatrix4fv(glGetUniformLocation(objShaderProgram, "projection"),
-            1, GL_FALSE, glm::value_ptr(projection));
+            1, GL_FALSE, 
+            glm::value_ptr(projection));
 
         glUniformMatrix4fv(glGetUniformLocation(objShaderProgram, "view"),
-            1, GL_FALSE, glm::value_ptr(view));
+            1, GL_FALSE, 
+            glm::value_ptr(view));
 
         // PRAYMAZAO R. SADANGA - SCENE RENDERING
         // Dinding, lantai, plakat
@@ -712,24 +724,33 @@ int main() {
         // Roda gigi: saling berlawanan arah, kecepatan sudut berbanding terbalik dengan jumlah gigi
         glBindTexture(GL_TEXTURE_2D, texBrass);
 
+        //Roda gigi pertama
         model = glm::translate(glm::mat4(1.0f), gear24Pos);
-        model = glm::rotate(model, glm::radians(gearAngle), glm::vec3(0.0f, 0.0f, 1.0f));
+        model = glm::rotate(model, 
+            glm::radians(gearAngle),
+             glm::vec3(0.0f, 0.0f, 1.0f));
 
         glUniformMatrix4fv(glGetUniformLocation(objShaderProgram, "model"),
             1, GL_FALSE, glm::value_ptr(model));
 
         gear24Mesh.Draw(objShaderProgram);
 
+        //Roda gigi kedua
         model = glm::translate(glm::mat4(1.0f), gear12Pos);
-        model = glm::rotate(model, glm::radians(gear12Phase - gearAngle * 24.0f / 12.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+        model = glm::rotate(model, 
+            glm::radians(gear12Phase - gearAngle * 24.0f / 12.0f), 
+            glm::vec3(0.0f, 0.0f, 1.0f));
 
         glUniformMatrix4fv(glGetUniformLocation(objShaderProgram, "model"),
             1, GL_FALSE, glm::value_ptr(model));
 
         gear12Mesh.Draw(objShaderProgram);
 
+         //Roda gigi ketiga
         model = glm::translate(glm::mat4(1.0f), gear16Pos);
-        model = glm::rotate(model, glm::radians(gear16Phase - gearAngle * 24.0f / 16.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+        model = glm::rotate(model, 
+            glm::radians(gear16Phase - gearAngle * 24.0f / 16.0f),
+            glm::vec3(0.0f, 0.0f, 1.0f));
 
         glUniformMatrix4fv(glGetUniformLocation(objShaderProgram, "model"),
             1, GL_FALSE, glm::value_ptr(model));
