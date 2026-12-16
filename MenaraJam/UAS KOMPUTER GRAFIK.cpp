@@ -297,6 +297,27 @@ const char *LightFragmentShaderSource = R"(
     }
 )";
 
+// RAFFAEL B. LOLAROH - SHADER ERROR CHECK
+void checkShader(unsigned int shader) {
+    int ok;
+    char log[512];
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        glGetShaderInfoLog(shader, 512, NULL, log);
+        std::cout << "Error compile shader: " << log << std::endl;
+    }
+}
+
+void checkProgram(unsigned int program) {
+    int ok;
+    char log[512];
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        glGetProgramInfoLog(program, 512, NULL, log);
+        std::cout << "Error link program: " << log << std::endl;
+    }
+}
+
 // IVANDER CHANNATHAN - CAMERA & PROJECTION ARCHITECT
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
@@ -329,12 +350,12 @@ void processInput(GLFWwindow *window) {
     if (currMode == PERSPECTIVE)
     {
         if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
-            fov -= 0.5f;
+            fov -= 30.0f * deltaTime;
             if(fov < 1.0f) fov = 1.0f;
         }
 
         if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-            fov += 0.5f;
+            fov += 30.0f * deltaTime;
             if(fov > 120.0f) fov = 120.0f;
         }
     }
@@ -473,15 +494,18 @@ int main() {
     unsigned int objVertexShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(objVertexShader, 1, &vertexShaderSource, NULL);
     glCompileShader(objVertexShader);
+    checkShader(objVertexShader);
 
     unsigned int objFragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(objFragmentShader, 1, &fragmentShaderSource, NULL);
     glCompileShader(objFragmentShader);
+    checkShader(objFragmentShader);
 
     unsigned int objShaderProgram = glCreateProgram();
     glAttachShader(objShaderProgram, objVertexShader);
     glAttachShader(objShaderProgram, objFragmentShader);
     glLinkProgram(objShaderProgram);
+    checkProgram(objShaderProgram);
 
     glDeleteShader(objVertexShader);
     glDeleteShader(objFragmentShader);
@@ -490,15 +514,18 @@ int main() {
     unsigned int LightVertexShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(LightVertexShader, 1, &LightVertexShaderSource, NULL);
     glCompileShader(LightVertexShader);
+    checkShader(LightVertexShader);
 
     unsigned int LightFragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(LightFragmentShader, 1, &LightFragmentShaderSource, NULL);
     glCompileShader(LightFragmentShader);
+    checkShader(LightFragmentShader);
 
     unsigned int LightShaderProgram = glCreateProgram();
     glAttachShader(LightShaderProgram, LightVertexShader);
     glAttachShader(LightShaderProgram, LightFragmentShader);
     glLinkProgram(LightShaderProgram);
+    checkProgram(LightShaderProgram);
 
     glDeleteShader(LightVertexShader);
     glDeleteShader(LightFragmentShader);
@@ -803,6 +830,9 @@ int main() {
 
     glDeleteVertexArrays(1, &lgVAO);
     glDeleteBuffers(1, &lgVBO);
+
+    unsigned int textures[] = { texWall, texFloor, texBrass, texPlaque };
+    glDeleteTextures(4, textures);
 
     glDeleteProgram(LightShaderProgram);
     glDeleteProgram(objShaderProgram);
